@@ -1,16 +1,17 @@
 # Repository architecture
 
-Daily Automation is organized around a local browser web UI, an optional
-desktop app, and reusable automation modules. Keep source files, runtime state,
-build output, and release artifacts separate so future changes can be reviewed
-cleanly.
+Daily Automation is organized around a macOS-friendly local browser UI, an
+optional CEF shell, an optional Tkinter desktop app, and reusable automation
+modules. Keep source files, runtime state, build output, and release artifacts
+separate so future changes can be reviewed cleanly.
 
 ## Runtime entry points
 
 | Area | File | Responsibility |
 | --- | --- | --- |
-| Web UI | `app.py` -> `src/daily_automation/web_app.py` | Primary local Streamlit interface, briefing-first home, task progress, and configuration |
-| Launcher | `launcher.py` -> `src/daily_automation/launcher.py` | Starts the local web server or runs backend tasks from a menu/script |
+| Browser UI | `app.py` -> `src/daily_automation/cef_app.py` | Primary local HTTP/browser interface, briefing-first home, task progress, and configuration |
+| Optional CEF shell | `python app.py --shell cef` | Uses CEF when available, with automatic browser fallback when cefpython is missing |
+| Launcher | `launcher.py` -> `src/daily_automation/launcher.py` | Starts the local UI or runs backend tasks from a menu/script |
 | Desktop GUI | `gui_app.py` -> `src/daily_automation/gui_app.py` | Optional Tkinter/PyInstaller desktop application |
 | CLI | `daily_assistant.py` -> `src/daily_automation/daily_assistant.py` | Crawl, process, report, email, and reminder workflows |
 | Installer | `installer.py` -> `src/daily_automation/installer.py` | Windows installation and scheduled task setup |
@@ -32,7 +33,7 @@ cleanly.
 | Zone | Purpose | Git policy |
 | --- | --- | --- |
 | Root Python modules | Thin compatibility wrappers for old commands/imports | Track |
-| `app.py` | Thin compatibility wrapper for Streamlit `streamlit run app.py` | Track |
+| `app.py` | Thin compatibility wrapper for the local browser UI | Track |
 | `src/daily_automation/` | Application source package | Track |
 | `tests/` | Unit tests only | Track |
 | `docs/` | Architecture and maintenance notes | Track |

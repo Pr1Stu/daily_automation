@@ -8,6 +8,7 @@ __pycache__/
 
 # Virtual environments and local tooling
 .venv/
+.servervenv/
 venv/
 env/
 .env

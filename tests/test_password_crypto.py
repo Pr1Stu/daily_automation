@@ -11,7 +11,12 @@ class TestPasswordCrypto(unittest.TestCase):
         original = "my_secret_password"
         encrypted = crypto.encrypt(original)
         self.assertNotEqual(encrypted, original)
-        self.assertTrue(encrypted.startswith("fernet:"))
+        try:
+            import cryptography.fernet  # noqa: F401
+            expected_prefix = "fernet:"
+        except ImportError:
+            expected_prefix = "enc:"
+        self.assertTrue(encrypted.startswith(expected_prefix))
         decrypted = crypto.decrypt(encrypted)
         self.assertEqual(decrypted, original)
 

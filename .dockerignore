@@ -1,0 +1,15 @@
+.git
+.servervenv
+.venv
+venv
+env
+__pycache__
+*.pyc
+.pytest_cache
+.DS_Store
+runtime_local
+artifacts
+build
+dist
+node_modules
+

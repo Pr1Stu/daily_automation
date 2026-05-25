@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Launcher for the local Daily Automation web UI and backend tasks."""
+"""Launcher for the local Daily Automation UI and backend tasks."""
 
 from __future__ import annotations
 
 import subprocess
 import sys
-import threading
-import time
-import webbrowser
 from pathlib import Path
 
 
@@ -18,42 +15,20 @@ def project_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def start_web(port: int = 8501) -> int:
+def start_cef(shell: str = "browser") -> int:
     root = project_root()
     app_file = root / "app.py"
     if not app_file.exists():
-        print(f"[ERROR] Missing Streamlit entry: {app_file}")
+        print(f"[ERROR] Missing UI entry: {app_file}")
         return 1
 
-    url = f"http://localhost:{port}"
-    print(f"[INFO] Starting local web UI: {url}")
-    print("[INFO] Press Ctrl+C in this window to stop the server.")
+    print("[INFO] Starting Daily Automation local UI.")
+    return subprocess.call([sys.executable, str(app_file), "--shell", shell], cwd=str(root))
 
-    try:
-        import streamlit  # noqa: F401
-    except ModuleNotFoundError:
-        print("[ERROR] Streamlit is not installed.")
-        print("[FIX] Run: python -m pip install -r requirements.txt")
-        return 1
 
-    def open_when_ready() -> None:
-        time.sleep(2)
-        webbrowser.open(url)
-
-    threading.Thread(target=open_when_ready, daemon=True).start()
-    return subprocess.call([
-        sys.executable,
-        "-m",
-        "streamlit",
-        "run",
-        str(app_file),
-        "--server.headless",
-        "true",
-        "--browser.gatherUsageStats",
-        "false",
-        "--server.port",
-        str(port),
-    ], cwd=str(root))
+def start_web(port: int = 8501) -> int:
+    print(f"[INFO] The Streamlit web server was replaced by the local UI. Ignoring legacy port {port}.")
+    return start_cef()
 
 
 def run_task(mode: str = "all") -> int:
@@ -65,14 +40,15 @@ def run_task(mode: str = "all") -> int:
 def main() -> int:
     if len(sys.argv) > 1:
         command = sys.argv[1].lower()
-        if command in {"web", "serve", "start"}:
-            port = int(sys.argv[2]) if len(sys.argv) > 2 else 8501
-            return start_web(port)
+        if command in {"web", "serve", "start", "desktop"}:
+            return start_cef()
+        if command == "cef":
+            return start_cef("cef")
         if command in {"all", "crawl", "remind"}:
             return run_task(command)
 
     print("Daily Automation")
-    print("1. 启动网页端")
+    print("1. 启动本地界面（macOS 优先兼容）")
     print("2. 运行完整任务")
     print("3. 只生成学术简报")
     print("4. 只检查提醒")

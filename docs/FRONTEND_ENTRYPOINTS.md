@@ -1,15 +1,21 @@
 # Frontend entry points
 
-The primary frontend is now the local browser UI:
+The primary frontend is now the macOS-friendly local browser UI:
 
 ```powershell
-python launcher.py web
+python launcher.py start
 ```
 
 or:
 
 ```powershell
-python -m streamlit run app.py
+python app.py
+```
+
+CEF is kept as an optional shell over the same local HTTP UI:
+
+```powershell
+python app.py --shell cef
 ```
 
 Windows helper:
@@ -18,7 +24,7 @@ Windows helper:
 scripts\windows\启动网页端.bat
 ```
 
-The desktop executable/Tkinter UI is kept as an optional packaged interface:
+The Tkinter UI is kept as an optional fallback interface:
 
 ```powershell
 python gui_app.py
@@ -32,5 +38,6 @@ python daily_assistant.py crawl
 python daily_assistant.py remind
 ```
 
-Do not point "启动网页端" scripts at the Tkinter executable. The web UI and
-desktop GUI are separate entry points over the same backend and runtime data.
+Do not point "启动网页端" scripts at the Tkinter executable. The browser UI,
+optional CEF shell, and Tkinter GUI are separate entry points over the same
+backend and runtime data.

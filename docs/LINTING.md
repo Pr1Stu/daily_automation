@@ -97,3 +97,9 @@ For UI or task-flow changes, also smoke test:
 ```bash
 python launcher.py web
 ```
+
+`python launcher.py web` is kept as a legacy alias; on macOS prefer:
+
+```bash
+python launcher.py start
+```

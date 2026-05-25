@@ -21,7 +21,7 @@ the goal is to keep fast changes from becoming invisible risk.
 2. Create a short-lived branch for each change, using a clear name such as
    `feature/web-config-validation` or `fix/email-error-summary`.
 3. Before editing, identify the owned area:
-   - web UI: `src/daily_automation/web_app.py`
+   - local browser UI / optional CEF shell: `src/daily_automation/cef_app.py`
    - backend workflow: `src/daily_automation/daily_assistant.py`
    - configuration: `src/daily_automation/config_manager.py`
    - scheduling: `src/daily_automation/schedule_manager.py`
@@ -44,12 +44,12 @@ python -m pytest
 For UI or workflow changes, also run the app manually:
 
 ```bash
-python launcher.py web
+python launcher.py start
 ```
 
 Manual smoke checklist:
 
-- The web UI starts at `http://localhost:8501`.
+- The local UI opens in the default browser and renders the Daily Automation home screen.
 - The configuration page loads without crashing.
 - Missing API keys or email settings produce visible warnings instead of tracebacks.
 - "Generate today briefing" shows progress and either output or a clear error summary.
@@ -88,7 +88,7 @@ Adoption order:
 | Fetching | Timeout, HTTP error, invalid HTML/RSS, fallback parser path |
 | Academic APIs | API disabled, missing key, empty results, malformed remote response |
 | Email | Missing credentials, SMTP failure, dry-run output |
-| Web UI | Page import smoke tests and backend function tests; avoid brittle pixel assertions |
+| Local UI | Controller tests, HTTP API tests, generated HTML tests, and browser automation for critical navigation |
 
 Testing rules:
 
@@ -114,7 +114,7 @@ Use this checklist for every meaningful change:
 
 1. Confirm the working tree contains only intentional changes.
 2. Run the local quality gate.
-3. Run the web UI smoke checklist.
+3. Run the local UI smoke checklist.
 4. Update `README.md`, `projects.md`, or `docs/` when behavior changed.
 5. Create a release branch or tag only after tests pass.
 6. For packaged desktop builds, build from a clean tree:
@@ -138,7 +138,7 @@ Use this checklist for every meaningful change:
 | Every change | Compile, tests, review checklist, no generated files |
 | Weekly | Run app smoke test, inspect logs for repeated failures, prune stale TODOs |
 | Monthly | Update dependencies in a branch, run tests, review API source failures |
-| Before release | Full quality gate, web smoke test, packaging test, release notes |
+| Before release | Full quality gate, local UI smoke test, packaging test, release notes |
 | After incident | Add regression test, document root cause, update checklist if needed |
 
 ## Vibe coding guardrails

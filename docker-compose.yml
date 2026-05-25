@@ -1,0 +1,44 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: daily-automation-api
+    restart: unless-stopped
+    environment:
+      PYTHONPATH: /app/src
+      DAILY_AUTOMATION_RUNTIME_DIR: /app/runtime_local
+      DAILY_AUTOMATION_DATABASE: /app/runtime_local/server/server.db
+      DAILY_AUTOMATION_TOKEN_SECRET: ${DAILY_AUTOMATION_TOKEN_SECRET:-daily-automation-dev-secret}
+      DAILY_AUTOMATION_ACCESS_TOKEN_MINUTES: ${DAILY_AUTOMATION_ACCESS_TOKEN_MINUTES:-1440}
+    volumes:
+      - daily_automation_runtime:/app/runtime_local
+    expose:
+      - "8502"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8502/health', timeout=5).read()",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  nginx:
+    image: m.daocloud.io/docker.io/library/nginx:alpine
+    container_name: daily-automation-nginx
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  daily_automation_runtime:

@@ -2,7 +2,7 @@
 
 一个本地运行的每日自动化助手。它会聚合学术与技术信息源，生成每日简报，按需发送邮件，并维护课程、提醒和日程输出。
 
-当前项目以 **本地网页端** 作为主入口，命令行任务和桌面 GUI 作为辅助入口保留。
+当前项目以 **macOS 优先兼容的本地浏览器界面** 作为主入口：默认用 Python 内置 HTTP 服务打开系统浏览器，CEF 作为可选桌面壳保留。命令行任务和备用 Tkinter GUI 作为辅助入口保留。
 
 ## 能做什么
 
@@ -12,19 +12,13 @@
 | 邮件推送 | 将简报或每日计划发送到指定邮箱，授权码会加密保存在本地 |
 | 天气建议 | 根据天气数据生成简短穿衣/出行建议 |
 | 课程与提醒 | 管理课程表、每日任务和提醒，输出 HTML 日程 |
-| 失败可见 | 网页端和桌面端都会显示任务进度、运行日志、警告和错误摘要 |
+| 失败可见 | 本地界面和备用桌面端都会显示任务进度、运行日志、警告和错误摘要 |
 
 ## 一分钟启动
 
 ```powershell
 python -m pip install -r requirements.txt
-python launcher.py web
-```
-
-浏览器打开：
-
-```text
-http://localhost:8501
+python launcher.py start
 ```
 
 Windows 用户也可以双击：
@@ -37,7 +31,7 @@ scripts\windows\启动网页端.bat
 
 第一次使用建议按这个顺序：
 
-1. 打开网页端。
+1. 打开本地界面。
 2. 进入“配置”，填写邮箱、天气城市和需要的 API Key。
 3. 回到“今日简报”，点击“生成并发送今日简报”。
 4. 在页面中查看实时日志、运行耗时和结果提示。
@@ -47,8 +41,9 @@ scripts\windows\启动网页端.bat
 
 | 场景 | 命令 |
 | --- | --- |
-| 启动主界面 | `python launcher.py web` |
-| 直接启动 Streamlit | `python -m streamlit run app.py` |
+| 启动主界面（macOS 推荐） | `python launcher.py start` |
+| 直接启动本地界面 | `python app.py` |
+| 尝试可选 CEF 壳 | `python app.py --shell cef` |
 | 运行完整后端流程 | `python daily_assistant.py all` |
 | 只生成学术简报 | `python daily_assistant.py crawl` |
 | 只检查提醒/课程 | `python daily_assistant.py remind` |
@@ -58,12 +53,13 @@ scripts\windows\启动网页端.bat
 
 ```text
 daily_automation
-├─ app.py                         # 网页端入口，供 streamlit run 使用
-├─ launcher.py                    # 启动网页端或后端任务
+├─ app.py                         # 本地浏览器界面兼容入口
+├─ launcher.py                    # 启动本地界面或后端任务
 ├─ daily_assistant.py             # 后端 CLI 兼容入口
 ├─ gui_app.py                     # 桌面 GUI 兼容入口
 ├─ src\daily_automation\          # 正式源码包
-│  ├─ web_app.py                  # Streamlit 本地网页端
+│  ├─ cef_app.py                  # 本地 HTTP UI，保留可选 CEF 壳
+│  ├─ web_app.py                  # 旧 Streamlit 网页端保留代码
 │  ├─ daily_assistant.py          # 抓取、筛选、报告、邮件、提醒主流程
 │  ├─ gui_app.py                  # Tkinter 桌面备用界面
 │  ├─ config_manager.py           # 配置读写和默认值
@@ -152,7 +148,7 @@ packaging\pyinstaller\build.bat
 | 文档 | 用途 |
 | --- | --- |
 | `docs\ARCHITECTURE.md` | 当前架构和模块边界 |
-| `docs\FRONTEND_ENTRYPOINTS.md` | 网页端、桌面端、CLI 的入口关系 |
+| `docs\FRONTEND_ENTRYPOINTS.md` | 本地界面、可选 CEF 壳、备用桌面端、CLI 的入口关系 |
 | `docs\REPOSITORY_HYGIENE.md` | 哪些文件应该提交，哪些必须留在本地 |
 
 ## 注意

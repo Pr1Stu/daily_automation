@@ -6,11 +6,16 @@ beautifulsoup4>=4.12.0
 lxml>=4.9.0
 feedparser>=6.0.0
 ttkbootstrap>=1.10.1
-streamlit>=1.30.0
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+email-validator>=2.1.0
 
 # 可选依赖（增强爬取能力）
 httpx>=0.24.0
 selenium>=4.10.0
+
+# 可选桌面壳（macOS 上不作为默认依赖，安装失败不影响主界面）
+# cefpython3>=66.1
 
 # 安全依赖（密码加密）
 cryptography>=41.0.0
